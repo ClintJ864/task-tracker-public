@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Long Ride 2027 mock-up</title>
+<meta name="claude:search" content="Mock-up of a daily habit and goal tracker with a frosted side menu over an illustrated point-break beach. Tick habits and a surfer rides further down the wave. Switch between a Gold Coast and a Bali scene, and between dawn, day, dusk and night.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap">
+<style>
+  :root { --ink:#10303f; --soft:#47636f; --glass:rgba(255,255,255,.58); --glass-hi:rgba(255,255,255,.85); --edge:rgba(255,255,255,.75); --page:#0d6b8f; --head:#10303f; }
+  body[data-time="dawn"] { --page:#1f6f86; }
+  body[data-time="dusk"] { --page:#2b3f6e; --head:#fff; }
+  body[data-time="night"] { --page:#07203a; --head:#fff; --ink:#eef6fb; --soft:#b5cbdc; --glass:rgba(14,38,66,.62); --glass-hi:rgba(255,255,255,.16); --edge:rgba(255,255,255,.16); }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:var(--page); color:var(--ink); font:500 15px/1.45 Figtree, system-ui, sans-serif; transition:background .4s; }
+  button { font:inherit; color:inherit; cursor:pointer; border:0; background:none; padding:0; }
+  button:focus-visible { outline:3px solid #f2be4a; outline-offset:2px; }
+  h1,h2,.brand b { font-family:"Young Serif", Georgia, serif; font-weight:400; margin:0; }
+  .glass { background:var(--glass); border:1px solid var(--edge); backdrop-filter:blur(18px) saturate(1.4); -webkit-backdrop-filter:blur(18px) saturate(1.4); box-shadow:0 10px 30px rgba(6,35,55,.16); }
+
+  .side { position:fixed; z-index:30; top:16px; bottom:16px; left:16px; width:212px; border-radius:24px; padding:20px 12px; display:flex; flex-direction:column; gap:4px; overflow:auto; }
+  .brand { padding:0 10px 16px; }
+  .brand b { display:block; font-size:30px; line-height:1; }
+  .brand span { color:var(--soft); font-size:13px; }
+  .nav { display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:11px 12px; border-radius:14px; color:var(--soft); font-weight:600; }
+  .nav svg, .tabbar svg { width:19px; height:19px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .nav:hover { background:var(--glass-hi); }
+  .nav[aria-current="page"] { background:var(--glass-hi); color:var(--ink); box-shadow:0 4px 14px rgba(6,35,55,.12); }
+
+  .hero { position:relative; height:clamp(500px, 68vh, 620px); overflow:hidden; }
+  #scene, #surf, #front { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .top { position:relative; padding:26px 26px 0 252px; display:flex; flex-wrap:wrap; gap:14px 24px; justify-content:space-between; align-items:flex-start; color:var(--head); }
+  .date { font-size:13px; font-weight:600; opacity:.85; }
+  h1 { font-size:clamp(30px, 4vw, 48px); line-height:1.08; margin:2px 0 4px; }
+  .word { font-size:14px; opacity:.9; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; color:var(--ink); }
+  .chip { border-radius:999px; padding:7px 14px; font-weight:600; font-size:13px; display:flex; align-items:center; gap:8px; }
+  .seg { border-radius:999px; padding:4px; display:flex; gap:2px; }
+  .seg button { padding:5px 11px; border-radius:999px; font-size:13px; font-weight:600; color:var(--soft); }
+  .seg button[aria-pressed="true"] { background:var(--glass-hi); color:var(--ink); box-shadow:0 2px 8px rgba(6,35,55,.18); }
+  .ring { width:22px; height:22px; border-radius:50%; background:conic-gradient(#1e8c93 var(--p,0%), rgba(120,150,165,.3) 0); -webkit-mask:radial-gradient(circle,transparent 6px,#000 7px); mask:radial-gradient(circle,transparent 6px,#000 7px); }
+
+  main { position:relative; padding:0 18px 30px 246px; }
+  .sheet { border-radius:26px; padding:18px; margin-top:-64px; position:relative; }
+  .sheet-head { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; margin-bottom:14px; }
+  h2 { font-size:21px; }
+  .hint { color:var(--soft); font-size:13px; margin-right:auto; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:12px; }
+  .card { text-align:left; border-radius:20px; padding:14px; min-height:142px; display:grid; grid-template-rows:auto 1fr auto; gap:8px; color:#12303d; background:var(--c); border:1px solid rgba(255,255,255,.55); transition:transform .15s, filter .2s; }
+  .card:active { transform:scale(.97); }
+  .card-top { display:flex; justify-content:space-between; align-items:center; }
+  .ico { width:36px; height:36px; border-radius:12px; background:rgba(255,255,255,.7); display:grid; place-items:center; font-size:19px; }
+  .tick { width:28px; height:28px; border-radius:50%; border:2px solid rgba(16,48,63,.45); display:grid; place-items:center; color:transparent; font-weight:700; }
+  .card[aria-pressed="true"] .tick { background:#fff; border-color:#fff; color:#12303d; }
+  .card strong { display:block; font-size:16px; line-height:1.25; }
+  .card small { color:rgba(16,48,63,.75); font-size:12.5px; }
+  .card-foot { display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:600; }
+  .card-foot { gap:6px; white-space:nowrap; }
+  .dots { display:flex; gap:2px; }
+  .dots i { width:5px; height:5px; border-radius:50%; background:rgba(16,48,63,.2); }
+  .dots i.on { background:#12303d; }
+  body[data-time="night"] .card { filter:saturate(.85) brightness(.9); }
+  .note { color:var(--soft); font-size:12.5px; margin:14px 2px 0; }
+
+  .page { display:none; padding-top:20px; }
+  .goal-grid { columns:2 300px; column-gap:14px; }
+  .goal { break-inside:avoid; border-radius:20px; padding:16px; margin-bottom:14px; }
+  .goal h3 { margin:0; font-size:16px; display:flex; justify-content:space-between; gap:10px; }
+  .bar { height:7px; border-radius:9px; background:rgba(120,150,165,.28); margin:9px 0 8px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:#1e8c93; width:0; transition:width .4s; }
+  .goal label { display:flex; gap:10px; padding:6px 0; align-items:flex-start; cursor:pointer; }
+  .goal input { width:18px; height:18px; margin:1px 0 0; accent-color:#1e8c93; flex:none; }
+  .goal input:checked + span { text-decoration:line-through; color:var(--soft); }
+  .empty { border-radius:22px; padding:28px; max-width:560px; }
+  body[data-page]:not([data-page="today"]) .hero { height:190px; }
+  body[data-page]:not([data-page="today"]) .top .chips, body[data-page]:not([data-page="today"]) .word { display:none; }
+
+  .tabbar, .scrim { display:none; }
+  @media (max-width:860px) {
+    .side { transform:translateX(-115%); transition:transform .25s; bottom:88px; }
+    .side.open { transform:none; }
+    .scrim.open { display:block; position:fixed; inset:0; z-index:25; background:rgba(3,20,34,.45); }
+    .hero { height:490px; }
+    .hint { order:3; width:100%; }
+    .sheet-head h2 { margin-right:auto; }
+    .top { padding:18px 16px 0; }
+    .chips { justify-content:flex-start; }
+    main { padding:0 10px 104px; }
+    .sheet { margin-top:-44px; padding:14px; }
+    .cards { grid-template-columns:1fr 1fr; gap:10px; }
+    .card { padding:12px; min-height:136px; }
+    .tabbar { display:grid; grid-template-columns:repeat(4,1fr); position:fixed; z-index:28; left:10px; right:10px; bottom:10px; border-radius:22px; padding:7px; }
+    .tabbar button { display:grid; justify-items:center; gap:3px; padding:6px 0; border-radius:15px; font-size:12px; font-weight:600; color:var(--soft); }
+    .tabbar button[aria-current="page"] { background:var(--glass-hi); color:var(--ink); }
+  }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body data-page="today">
+<nav class="side glass" id="side" aria-label="Menu">
+  <div class="brand"><b>2027</b><span>Long ride</span></div>
+</nav>
+<div class="scrim" id="scrim"></div>
+
+<header class="hero">
+  <svg id="scene" role="img" aria-label="A surfer riding a point break. The more habits ticked, the further along the wave."></svg>
+  <canvas id="surf" aria-hidden="true"></canvas>
+  <svg id="front" aria-hidden="true"></svg>
+  <div class="top">
+    <div>
+      <div class="date" id="date"></div>
+      <h1 id="title"></h1>
+      <div class="word" id="word">Your word for 2027 goes here</div>
+    </div>
+    <div class="chips">
+      <div class="chip glass">🔥 <span>12 day streak</span></div>
+      <div class="chip glass"><span class="ring" id="ring"></span><span id="count"></span></div>
+      <div class="seg glass" id="spots" aria-label="Beach"></div>
+      <div class="seg glass" id="times" aria-label="Time of day"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="page" id="page-today" style="display:block; padding:0">
+    <div class="sheet glass">
+      <div class="sheet-head">
+        <h2>Today</h2>
+        <span class="hint" id="hint"></span>
+        <div class="seg glass" id="filters" aria-label="Show"></div>
+      </div>
+      <div class="cards" id="cards"></div>
+      <p class="note">Mock-up only. Streak numbers are samples and nothing here changes your live tracker.</p>
+    </div>
+  </section>
+  <section class="page" id="page-goals"><div class="goal-grid" id="goals"></div></section>
+  <section class="page" id="page-other"><div class="empty glass"><h2 id="other-title"></h2><p id="other-text"></p></div></section>
+</main>
+
+<nav class="tabbar glass" id="tabbar" aria-label="Main"></nav>
+
+<script>
+const $ = id => document.getElementById(id);
+const store = { get(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+const ICONS = {
+  today:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+  goals:'<path d="M5 21V4M5 4h13l-3 4 3 4H5"/>',
+  health:'<path d="M12 20s-8-4.8-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6.2-8 11-8 11z"/>',
+  calendar:'<rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  money:'<circle cx="12" cy="12" r="9"/><path d="M15 9c-.6-1.2-5-1.6-5 .8 0 2.6 5 1.6 5 4.2 0 2.4-4.6 2-5.4.6M12 6v12"/>',
+  journal:'<path d="M6 3h12v18H6zM9 8h6M9 12h6"/>',
+  toolkit:'<path d="M14 7a4 4 0 0 0 5 5l-8 8a2.8 2.8 0 0 1-4-4l8-8z"/>',
+  settings:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>'
+};
+const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+
+const PAGES = [["today","Today"],["goals","Goals"],["health","Health"],["calendar","Calendar"],["money","Money"],["journal","Journal"],["toolkit","Toolkit"],["settings","Settings"]];
+const OTHER = {
+  health:"Surf sessions, gym, sleep and nutrition, each logged with one tap.",
+  calendar:"The week ahead, with your Outlook or Google calendar if you want it connected.",
+  money:"The yearly budget check and a savings goal. Figures stay private to your sign-in.",
+  journal:"Your daily and weekly recaps, carried over from the current tracker.",
+  toolkit:"The learning and mindset notes from the current tracker.",
+  settings:"Your word for 2027, which beach you wake up to, and which habits show on Today."
+};
+
+/* ---------- side menu and pages ---------- */
+function go(page) {
+  document.body.dataset.page = page;
+  const shown = page === "today" || page === "goals" ? page : "other";
+  ["today","goals","other"].forEach(p => $("page-" + p).style.display = p === shown ? "block" : "none");
+  const label = PAGES.find(p => p[0] === page)[1];
+  if (shown === "other") { $("other-title").textContent = label + " comes next"; $("other-text").textContent = OTHER[page]; }
+  document.querySelectorAll("[data-go]").forEach(b => b.dataset.go === page ? b.setAttribute("aria-current","page") : b.removeAttribute("aria-current"));
+  $("title").textContent = page === "today" ? greeting() : label;
+  menu(false); window.scrollTo(0, 0); resize();
+}
+const menu = open => { $("side").classList.toggle("open", open); $("scrim").classList.toggle("open", open); };
+$("side").insertAdjacentHTML("beforeend", PAGES.map(([k,l]) => `<button class="nav" data-go="${k}">${icon(k)}${l}</button>`).join(""));
+$("tabbar").innerHTML = ["today","goals","health"].map(k => `<button data-go="${k}">${icon(k)}${PAGES.find(p=>p[0]===k)[1]}</button>`).join("") + `<button id="more">${icon("menu")}Menu</button>`;
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+$("more").onclick = () => menu(!$("side").classList.contains("open"));
+$("scrim").onclick = () => menu(false);
+
+/* ---------- today ---------- */
+const HABITS = [
+  ["🏄","Surf session","Health",4,"#f7a48c",true],
+  ["🏋️","Gym","Health",9,"#f6d06b",true],
+  ["🗣️","10 minutes of Indonesian","Personal growth",22,"#98d3a5",true],
+  ["🎨","Paint the fences","Finish our home",2,"#9cc6ef",false],
+  ["📋","Work on processes","Main work",6,"#c5bdf0",false],
+  ["📷","Photos for Indo Home","Bali import",3,"#8fd8d2",false]
+].map(([ico,name,cat,streak,c,done]) => ({ico,name,cat,streak,c,done}));
+let filter = "All";
+
+function renderCards() {
+  const list = HABITS.map((h,i) => [h,i]).filter(([h]) => filter === "All" || (filter === "Done") === h.done);
+  $("cards").innerHTML = list.map(([h,i]) => `
+    <button class="card" style="--c:${h.c}" data-i="${i}" aria-pressed="${h.done}">
+      <span class="card-top"><span class="ico">${h.ico}</span><span class="tick">✓</span></span>
+      <span><strong>${h.name}</strong><small>${h.cat}</small></span>
+      <span class="card-foot"><span>🔥 ${h.streak + (h.done?1:0)} days</span><span class="dots">${[1,1,0,1,1,1,h.done?1:0].map(d=>`<i class="${d?"on":""}"></i>`).join("")}</span></span>
+    </button>`).join("") || `<p class="hint">${filter === "Done" ? "Nothing ticked yet. Start with the easiest one." : "All done. Go for a surf."}</p>`;
+  const n = HABITS.filter(h => h.done).length, all = HABITS.length;
+  $("count").textContent = `${n} of ${all} done`;
+  $("ring").style.setProperty("--p", (n/all*100) + "%");
+  $("hint").textContent = n === all ? "Ride complete. You made the beach." : "Every tick takes you further down the line.";
+  target = n / all; animate();
+}
+$("cards").onclick = e => {
+  const b = e.target.closest(".card"); if (!b) return;
+  const i = +b.dataset.i; HABITS[i].done = !HABITS[i].done; renderCards();
+  const again = $("cards").querySelector(`[data-i="${i}"]`); if (again) again.focus({preventScroll:true});
+};
+
+/* ---------- goals ---------- */
+const GOALS = [
+  ["Finish our home",["Level the backyard with crusher dust","Backyard artificial grass","Level the side yard","Paint the fences","Paint the poolhouse","Grout the alfresco","Update the garage"]],
+  ["Main work",["Work on processes","Set up systems"]],
+  ["Building",["Current job: waiting on preliminary information","Decks and patios"]],
+  ["Cabinetry",["Draw the plans for job 1","Price it up","Price the cabinetry around our house","Set up simple advertising"]],
+  ["Bali import",["Instagram account","Work on the website","Collect photos for selling"]],
+  ["Personal growth",["Learn Indonesian","Learn Japanese","Learn to make phone apps"]]
+];
+$("goals").innerHTML = GOALS.map(([t,items]) => `<div class="goal glass"><h3><span>${t}</span><span class="n">0/${items.length}</span></h3><div class="bar"><i></i></div>${items.map(x=>`<label><input type="checkbox"><span>${x}</span></label>`).join("")}</div>`).join("");
+$("goals").onchange = e => {
+  const g = e.target.closest(".goal"), boxes = [...g.querySelectorAll("input")], n = boxes.filter(b=>b.checked).length;
+  g.querySelector(".n").textContent = `${n}/${boxes.length}`; g.querySelector(".bar i").style.width = (n/boxes.length*100) + "%";
+};
+
+/* ---------- beach scene ---------- */
+const SKY = {
+  dawn:{sky:["#93acdf","#f4c2b6","#ffe2b4"],sea:["#67b6ba","#1f6f86"],face:["#35b8ac","#11687b"],far:"#8c9cc0",land:"#47796f",land2:"#356158",rock:"#a98e86",sand:"#f4d9ae",foam:"#fffaf3",glow:"#a6ead4",mid:"#2b9b9c",deep:"#0d4b66",shade:"#a9c6d2",orb:"#fff1c4",ox:.66,oy:.78},
+  day:{sky:["#64bdee","#b9e3f6","#eef8f3"],sea:["#2eacc2","#0d6b8f"],face:["#2ac4b4","#0a7390"],far:"#8db6cc",land:"#4b9668",land2:"#367552",rock:"#cbb38c",sand:"#f6e0ae",foam:"#ffffff",glow:"#93f0d3",mid:"#149e98",deep:"#064b68",shade:"#a6d2df",orb:"#fff6c9",ox:.6,oy:.3},
+  dusk:{sky:["#47478a","#e26f7c","#ffbc72"],sea:["#9a6488","#2b3f6e"],face:["#43939a","#1d4a6c"],far:"#7b527c",land:"#453763",land2:"#31284c",rock:"#8d5f6d",sand:"#e8b48a",foam:"#ffeadc",glow:"#f0bfa2",mid:"#3c7486",deep:"#172c53",shade:"#b795ad",orb:"#ffd089",ox:.58,oy:.82},
+  night:{sky:["#061430","#112d57","#2b5683"],sea:["#14405f","#07203a"],face:["#176780","#0a2f4c"],far:"#22406a",land:"#0e2a3d",land2:"#0a1f30",rock:"#2c435c",sand:"#56677a",foam:"#cfe4f2",glow:"#4aa0b4",mid:"#15566f",deep:"#051d35",shade:"#5d84a5",orb:"#eef4ff",ox:.64,oy:.32}
+};
+const TIMES = ["dawn","day","dusk","night"], SPOTS = [["gc","Gold Coast"],["bali","Bali"]];
+const hour = new Date().getHours();
+const byClock = hour >= 5 && hour < 8 ? "dawn" : hour >= 8 && hour < 16 ? "day" : hour >= 16 && hour < 19 ? "dusk" : "night";
+let time = byClock, spot = store.get("lr-spot","gc"), target = 0, shown = 0, raf = 0, G = {};
+const lerp = (a,b,t) => a + (b-a)*t;
+
+function greeting() { return (hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening") + ", CJ"; }
+
+function pine(x,y,s,c) { let p = `<rect x="${x-s*.05}" y="${y-s*.2}" width="${s*.1}" height="${s*.22}" fill="${c}"/>`; for (let i=0;i<5;i++) { const w=s*(.36-i*.055), b=y-s*.14-i*s*.17; p += `<path d="M${x-w} ${b}L${x} ${b-s*.24}L${x+w} ${b}Q${x} ${b-s*.07} ${x-w} ${b}Z" fill="${c}"/>`; } return p; }
+function palm(x,y,s,c) { const tx=x-s*.18, ty=y-s; let p = `<path d="M${x} ${y}Q${x+s*.04} ${y-s*.55} ${tx} ${ty}" stroke="${c}" stroke-width="${s*.07}" fill="none" stroke-linecap="round"/>`; [[-.55,.08],[-.42,-.24],[-.05,-.38],[.34,-.26],[.5,.05],[.3,.24]].forEach(([dx,dy]) => p += `<path d="M${tx} ${ty}Q${tx+dx*s*.55} ${ty+dy*s-s*.14} ${tx+dx*s} ${ty+dy*s+s*.08}Q${tx+dx*s*.5} ${ty+dy*s*.5} ${tx} ${ty}Z" fill="${c}"/>`); return p; }
+
+function backdrop() {
+  const {W,H,L,hz,c} = G, R = W - L;
+  let s = `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">${c.sky.map((k,i)=>`<stop offset="${i/2}" stop-color="${k}"/>`).join("")}</linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.sea[0]}"/><stop offset="1" stop-color="${c.sea[1]}"/></linearGradient>
+    <linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.face[0]}"/><stop offset="1" stop-color="${c.face[1]}"/></linearGradient></defs>
+    <rect width="${W}" height="${hz+2}" fill="url(#sky)"/>`;
+  const narrow = W <= 860, ox = L + R*(narrow ? .86 : c.ox), oy = hz*(narrow ? Math.max(c.oy,.6) : c.oy), or = Math.min(34, W*.06);
+  s += `<circle cx="${ox}" cy="${oy}" r="${or*2.1}" fill="${c.orb}" opacity=".18"/><circle cx="${ox}" cy="${oy}" r="${or}" fill="${c.orb}"/>`;
+  if (time === "night") for (let i=0;i<46;i++) s += `<circle cx="${(i*197.3)%W}" cy="${(i*71.9)%(hz*.85)}" r="${i%5===0?1.6:1}" fill="#fff" opacity="${.35+(i%4)*.15}"/>`;
+  if (spot === "gc") {
+    // Surfers Paradise towers across the bay
+    const base = hz+1, bx = L + R*.66;
+    [[0,.34],[16,.55],[30,.4],[50,.72],[66,1],[84,.5],[98,.66],[116,.42],[132,.58],[150,.3]].forEach(([dx,h],i) => {
+      const x = bx + dx*(R/760), w = Math.max(5, 11*(R/760)), t = h*H*.13;
+      s += `<rect x="${x}" y="${base-t}" width="${w}" height="${t}" rx="1.5" fill="${c.far}"/>`;
+      if (i===4) s += `<path d="M${x+w/2} ${base-t}v${-H*.035}" stroke="${c.far}" stroke-width="1.6"/>`;
+      if (time === "night") for (let y=base-t+4;y<base-3;y+=7) s += `<rect x="${x+w/2-1}" y="${y}" width="2" height="2" fill="#ffe29a" opacity="${(y+i)%3?0.8:0.25}"/>`;
+    });
+  } else {
+    // Mount Agung on the horizon
+    const mx = L + R*.77, mw = R*.2, mh = H*.17;
+    s += `<path d="M${mx-mw} ${hz+1}Q${mx-mw*.35} ${hz-mh*.45} ${mx-mw*.09} ${hz-mh}L${mx+mw*.08} ${hz-mh*.95}Q${mx+mw*.4} ${hz-mh*.4} ${mx+mw} ${hz+1}Z" fill="${c.far}" opacity=".85"/>`;
+  }
+  s += `<rect y="${hz}" width="${W}" height="${H-hz}" fill="url(#sea)"/>`;
+  for (let i=0;i<14;i++) s += `<rect x="${L + (i*173.7)%R}" y="${hz+8+(i*31)%(H*.11)}" width="${18+(i%4)*14}" height="2" rx="1" fill="${c.foam}" opacity=".35"/>`;
+  const hx = L + R*(narrow ? .36 : .25), base = hz + H*.075;
+  if (spot === "gc") {
+    // Burleigh headland: rounded, green, Norfolk pines, boulders at the waterline
+    const top = hz - H*.13;
+    s += `<path d="M0 ${top-H*.04}C${hx*.35} ${top-H*.07} ${hx*.62} ${top+H*.01} ${hx*.78} ${hz-H*.035}S${hx*1.02} ${hz+H*.02} ${hx*1.08} ${base}L0 ${base+H*.03}Z" fill="${c.land}"/>`;
+    [[.18,.12],[.34,.1],[.47,.13],[.58,.085],[.7,.07]].forEach(([f,h]) => s += pine(hx*f, lerp(top-H*.035, hz-H*.02, Math.max(0,f-.3)*1.4), H*h, c.land2));
+    for (let i=0;i<16;i++) s += `<ellipse cx="${hx*(.08+i*.064)}" cy="${base+Math.sin(i*2.1)*4}" rx="${9+(i%3)*5}" ry="${5+(i%2)*3}" fill="${c.rock}"/>`;
+  } else {
+    // Uluwatu cliff with a meru temple on the edge
+    const top = hz - H*.15;
+    s += `<path d="M0 ${top-H*.02}L${hx*.5} ${top}L${hx*.82} ${top+H*.015}L${hx*.86} ${hz-H*.05}L${hx*.98} ${hz+H*.01}L${hx*1.04} ${base}L0 ${base+H*.03}Z" fill="${c.rock}"/>`;
+    for (let i=0;i<9;i++) s += `<path d="M${hx*(.1+i*.092)} ${top+H*.03}q${i%2?5:-4} ${H*.07} ${i%2?-2:3} ${H*.16}" stroke="${c.land2}" stroke-width="2.5" fill="none" opacity=".35"/>`;
+    s += `<path d="M0 ${top-H*.035}Q${hx*.25} ${top-H*.05} ${hx*.5} ${top-H*.008}T${hx*.83} ${top+H*.012}L${hx*.82} ${top+H*.038}Q${hx*.4} ${top+H*.02} 0 ${top+H*.03}Z" fill="${c.land}"/>`;
+    const tx = hx*.7, ty = top+H*.006, u = H*.017;
+    s += `<rect x="${tx-u*.5}" y="${ty-u*4.6}" width="${u}" height="${u*4.6}" fill="${c.land2}"/>`;
+    for (let i=0;i<5;i++) { const w=u*(2.1-i*.3), y=ty-u*(.8+i*1.05); s += `<path d="M${tx-w} ${y}L${tx-w*.45} ${y-u*.7}H${tx+w*.45}L${tx+w} ${y}Z" fill="#2e2323"/>`; }
+    s += palm(hx*.3, top-H*.01, H*.09, c.land2) + palm(hx*.42, top, H*.07, c.land2);
+    // jukung fishing boat
+    const jx = L + R*.5, jy = hz + H*.045, k = H*.0016;
+    s += `<g transform="translate(${jx} ${jy}) scale(${k*1.4})"><path d="M-30 0Q0 12 34 -4Q10 3 -30 0Z" fill="#f4f1e8"/><path d="M-22 11H26M-12 2v9M14 2v9" stroke="#e0573d" stroke-width="2"/><path d="M0 -1V-38L22 -8Z" fill="#e0573d"/></g>`;
+  }
+  return s;
+}
+
+// Seeded so the water holds its shape while the ride animates.
+function rng(seed) { return () => (seed = seed * 16807 % 2147483647) / 2147483647; }
+const rgba = (hex,a) => { const n = parseInt(hex.slice(1),16); return `rgba(${n>>16},${n>>8&255},${n&255},${a})`; };
+const puffs = {};
+function puff(col) {
+  if (puffs[col]) return puffs[col];
+  const el = document.createElement("canvas"); el.width = el.height = 64;
+  const g = el.getContext("2d"), r = g.createRadialGradient(32,32,0,32,32,32);
+  r.addColorStop(0, rgba(col,1)); r.addColorStop(.5, rgba(col,.8)); r.addColorStop(1, rgba(col,0));
+  g.fillStyle = r; g.fillRect(0,0,64,64);
+  return puffs[col] = el;
+}
+
+// The wave at progress p: it peels from the point (left) toward the beach (right).
+function shape(p) {
+  const {W,H,L} = G, R = W - L, F = Math.min(H*.25, R*.34);
+  const bx = lerp(L + R*.04, Math.max(L + R*.12, Math.min(L + R*.7, W - F*1.95)), p);
+  const base = x => H*.785 + (x-L)/R*H*.035;
+  const tall = x => { const d = x - bx;
+    if (d > F*.7) return F*(.24 + .76*Math.exp(-(d-F*.7)/Math.max(F*2.2, R*.22)));
+    return d > -F*.2 ? F : F*(.28 + .72*Math.exp((d+F*.2)/(F*2.1))); };
+  const k = F*.62/92, sx = bx + F*1.36;
+  return { W, H, L, R, F, bx, base, tall, k, sx, sy: base(sx) - tall(sx)*.3, crest: x => base(x) - tall(x) };
+}
+
+function paint(p) {
+  const g = $("surf").getContext("2d"), v = shape(p), {W,F,bx,base,tall,crest} = v, c = G.c, rnd = rng(7);
+  g.clearRect(0,0,W,G.H);
+  const dot = (x,y,r,col,a) => { g.fillStyle = rgba(col,a); g.beginPath(); g.arc(x,y,r,0,7); g.fill(); };
+  const blob = (x,y,r,col,a) => { g.globalAlpha = a; g.drawImage(puff(col), x-r, y-r, r*2, r*2); g.globalAlpha = 1; };
+  const start = bx - F*.3;
+
+  // the wall of water: sunlit at the top, deep at the foot, melting into the sea
+  const face = () => { g.beginPath(); g.moveTo(start, crest(start));
+    for (let x=start; x<=W+12; x+=6) g.lineTo(x, crest(x));
+    for (let x=W+12; x>=start; x-=12) g.lineTo(x, base(x) + F*.3);
+    g.closePath(); };
+  const water = g.createLinearGradient(0, crest(bx), 0, base(bx) + F*.3);
+  water.addColorStop(0, c.glow); water.addColorStop(.2, c.mid); water.addColorStop(.62, c.deep); water.addColorStop(1, rgba(c.deep,0));
+  g.fillStyle = water; face(); g.fill();
+
+  // water drawing up the face
+  g.save(); face(); g.clip(); g.lineCap = "round";
+  for (let x=start; x<W+F; x+=4.5) {
+    const h = tall(x), dark = rnd() < .38;
+    g.strokeStyle = dark ? rgba(c.deep, .12 + rnd()*.22) : rgba(c.foam, .04 + rnd()*.15);
+    g.lineWidth = .6 + rnd()*1.8;
+    g.beginPath(); g.moveTo(x + h*(.6+rnd()*.3), base(x) + h*.08);
+    g.quadraticCurveTo(x + h*.1, base(x) - h*.18, x + rnd()*5, crest(x) + h*(.05 + rnd()*.3)); g.stroke();
+  }
+  for (let i=0;i<90;i++) { const x = bx + rnd()*(W-bx), y = base(x) - rnd()*tall(x)*.3; g.fillStyle = rgba(c.foam, .1+rnd()*.3); g.fillRect(x, y, 3+rnd()*16, .8+rnd()); }
+  g.restore();
+
+  // thin bright lip line along the shoulder, with spray blown back by the offshore
+  g.shadowColor = c.foam; g.shadowBlur = 9; g.strokeStyle = rgba(c.foam,.95); g.lineWidth = 2.2;
+  g.beginPath(); for (let x=bx; x<=W+12; x+=6) x === bx ? g.moveTo(x, crest(x)+1) : g.lineTo(x, crest(x)+1); g.stroke(); g.shadowBlur = 0;
+  for (let i=0;i<520;i++) {
+    const u = rnd()**1.6, x = bx + u*F*2.6, up = rnd()**2 * F*.28 * (1-u);
+    dot(x - up*1.5, crest(x) - up, .4 + rnd()*1.3, c.foam, .12 + rnd()*.55*(1-u*.6));
+  }
+
+  // the hollow under the lip
+  const t0 = crest(bx), floor = base(bx + F*.9);
+  const hollow = g.createRadialGradient(bx + F*.42, t0 + F*.55, F*.05, bx + F*.42, t0 + F*.58, F*.6);
+  hollow.addColorStop(0, "rgba(1,16,30,.96)"); hollow.addColorStop(.62, rgba(c.deep,.92)); hollow.addColorStop(1, rgba(c.mid,.55));
+  g.fillStyle = hollow; g.beginPath(); g.moveTo(bx - F*.05, t0 + F*.3);
+  g.bezierCurveTo(bx + F*.2, t0 + F*.02, bx + F*.95, t0 + F*.12, bx + F*.98, floor - F*.04);
+  g.bezierCurveTo(bx + F*.62, floor + F*.02, bx + F*.1, floor - F*.2, bx - F*.05, t0 + F*.3);
+  g.fill();
+
+  // whitewater rolling behind the break: shadowed underside, bright churn, loose droplets
+  const reach = F*5.5;
+  const at = u => { const x = bx + F*.02 - u*reach; return [x, tall(Math.min(x, bx)), base(x)]; };
+  for (let i=0;i<230;i++) { const u = rnd()**1.35, [x,h,y] = at(u); blob(x + (rnd()-.5)*F*.2, y - rnd()*h*.5 + F*.07, h*(.11+rnd()*.17), c.shade, .95 - u*.7); }
+  for (let i=0;i<420;i++) { const u = rnd()**1.45, [x,h,y] = at(u), up = rnd(); blob(x + (rnd()-.5)*F*.16, y - (.12 + up*.8*(1-u*.35))*h, h*(.05+rnd()*.15)*(1-up*.3), c.foam, .95 - u*.7); }
+  for (let i=0;i<520;i++) { const u = rnd()**1.4, [x,h,y] = at(u), up = rnd()**2; dot(x + (rnd()-.5)*F*.4, y - h*(.8*(1-u*.35) + up*.45), .4 + rnd()*1.7*(1-up*.6), c.foam, (.2+rnd()*.7)*(1-u*.8)); }
+  for (let i=0;i<70;i++) { const u = rnd(), [x,h,y] = at(u); g.fillStyle = rgba(c.foam, (.15+rnd()*.35)*(1-u*.7)); g.fillRect(x, y + rnd()*F*.2, 6+rnd()*F*.22, 1+rnd()*1.4); }
+
+  // the pitching lip
+  const y0 = crest(bx);
+  const lip = g.createLinearGradient(bx - F*.2, y0, bx + F*.85, y0 + F*.8);
+  lip.addColorStop(0, rgba(c.glow,.97)); lip.addColorStop(.45, rgba(c.mid,.93)); lip.addColorStop(.72, rgba(c.glow,.95)); lip.addColorStop(1, c.foam);
+  g.fillStyle = lip; g.beginPath(); g.moveTo(bx - F*.45, y0 + F*.06);
+  g.bezierCurveTo(bx - F*.02, y0 - F*.17, bx + F*.76, y0 - F*.1, bx + F, y0 + F*.46);
+  g.bezierCurveTo(bx + F*1.09, y0 + F*.72, bx + F*1.06, y0 + F*.92, bx + F*.98, y0 + F);
+  g.bezierCurveTo(bx + F*.9, y0 + F*.88, bx + F*.92, y0 + F*.46, bx + F*.68, y0 + F*.24);
+  g.bezierCurveTo(bx + F*.48, y0 + F*.07, bx + F*.18, y0 + F*.1, bx - F*.1, y0 + F*.3);
+  g.closePath(); g.fill();
+  g.lineCap = "round";
+  for (let i=0;i<30;i++) {
+    const t = rnd(), drop = F*(.04 + rnd()*.26);
+    g.strokeStyle = rgba(c.foam, .2 + rnd()*.55); g.lineWidth = .7 + rnd()*1.6;
+    g.beginPath(); g.moveTo(bx - F*.2 + t*F*.3, y0 + drop*.25);
+    g.bezierCurveTo(bx + F*.25, y0 - F*.1 + drop*.5, bx + F*.75, y0 - F*.02 + drop*.6, bx + F*(.8+rnd()*.22), y0 + F*(.34+rnd()*.56)); g.stroke();
+  }
+  for (let i=0;i<60;i++) { const u = rnd(); blob(bx - F*.35 + u*F*.75, y0 + F*.04 - Math.sin(u*3.1)*F*.08 + rnd()*F*.07, F*(.025+rnd()*.06), c.foam, .9); }
+
+  // where the lip lands
+  const ix = bx + F*.98;
+  for (let i=0;i<90;i++) { const a = rnd()*6.28, d = rnd()*F*.22; blob(ix + Math.cos(a)*d*1.3, base(ix) - F*.1 - Math.abs(Math.sin(a))*d*.8, F*(.03+rnd()*.09), c.foam, .8); }
+  for (let i=0;i<150;i++) { const a = rnd()*3.14, d = F*(.15+rnd()*.4); dot(ix + Math.cos(a)*d, base(ix) - F*.06 - Math.sin(a)*d*.85, .4+rnd()*1.5, c.foam, .2+rnd()*.7); }
+
+  // the line the board has just carved
+  const tx = v.sx - 50*v.k, ty = v.sy + 4*v.k;
+  for (let i=0;i<4;i++) { g.strokeStyle = rgba(c.foam, .8 - i*.18); g.lineWidth = 3.2 - i*.6;
+    g.beginPath(); g.moveTo(tx, ty + i); g.quadraticCurveTo(tx - F*.25, ty + F*.02 + i*4, ix - F*.1, base(ix) - F*.1 + i*5); g.stroke(); }
+}
+
+// Beach, finish flag and surfer sit in front of the water.
+function front(p) {
+  const {W,H,L,R,k,sx,sy} = shape(p), c = G.c;
+  let s = `<path d="M${L+R*.78} ${H}Q${L+R*.87} ${H*.87} ${W} ${H*.805}V${H}Z" fill="${c.sand}"/>`;
+  s += spot === "gc" ? pine(W-R*.03, H*.845, H*.15, c.land2) : palm(W-R*.025, H*.85, H*.18, c.land2);
+  const fx = L + R*.925, fy = H*.875;
+  s += `<path d="M${fx} ${fy}v${-H*.075}" stroke="#12303d" stroke-width="2.5"/><path d="M${fx} ${fy-H*.075}l${H*.04} ${H*.013}l${-H*.04} ${H*.015}Z" fill="#f2613f"/>`;
+  return s + `<g transform="translate(${sx} ${sy}) scale(${k}) rotate(7)">${surfer(c.foam)}</g>`;
+}
+
+// Goofy foot riding toward the right: seen from behind, head turned down the line,
+// right foot forward, leg rope on the back (left) ankle. (0,0) is the deck between the feet.
+
+// A smooth tapered limb through [x, y, halfWidth] points.
+function tube(p) {
+  const L = [], R = [];
+  p.forEach(([x,y,r], i) => {
+    const [ax,ay] = p[Math.max(0,i-1)], [bx,by] = p[Math.min(p.length-1,i+1)], d = Math.hypot(bx-ax, by-ay) || 1;
+    const nx = -(by-ay)/d, ny = (bx-ax)/d;
+    L.push([x+nx*r, y+ny*r]); R.push([x-nx*r, y-ny*r]);
+  });
+  const tip = (i, j) => { const [x,y,r] = p[i], [ox,oy] = p[j], d = Math.hypot(x-ox, y-oy) || 1; return [x+(x-ox)/d*r*.8, y+(y-oy)/d*r*.8]; };
+  const n = p.length, loop = [...L, tip(n-1, n-2), ...R.reverse(), tip(0, 1)], m = loop.length;
+  let d = `M${loop[0][0]} ${loop[0][1]}`;
+  for (let i=0;i<m;i++) {
+    const [a,b1,c,e] = [loop[(i-1+m)%m], loop[i], loop[(i+1)%m], loop[(i+2)%m]];
+    d += `C${b1[0]+(c[0]-a[0])/6} ${b1[1]+(c[1]-a[1])/6} ${c[0]-(e[0]-b1[0])/6} ${c[1]-(e[1]-b1[1])/6} ${c[0]} ${c[1]}`;
+  }
+  return d + "Z";
+}
+
+function surfer(foam) {
+  const INK = "#14222e";
+  const grad = (id,a,b,x1,y1,x2,y2) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+  // parts that share a material are outlined together so they read as one piece
+  const part = (ds, fill, line=1.2) => ds.map(d => `<path d="${d}" fill="${INK}" stroke="${INK}" stroke-width="${line}" stroke-linejoin="round"/>`).join("") + ds.map(d => `<path d="${d}" fill="${fill}"/>`).join("");
+  const mark = (d, col, w, o=1) => `<path d="${d}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" opacity="${o}"/>`;
+  const SKIN = "url(#sk)", SHIRT = "url(#sh)", SHORTS = "url(#so)";
+  let s = `<defs>${grad("sk","#e3ab7e","#9f6644",-20,-88,20,0)}${grad("sh","#f4764f","#a9331d",-6,-70,16,-42)}${grad("so","#46546a","#161d29",-8,-46,14,-20)}${grad("bd","#ffffff","#dcd5c4",0,-6,6,3)}</defs>`;
+  // spray off the tail
+  s += mark("M-51 3Q-70 -3 -94 -1M-50 5Q-68 9 -90 12", foam, 2.2, .8);
+  for (let i=0;i<22;i++) { const u = (i*.618)%1; s += `<circle cx="${-54-u*44}" cy="${3 - (i%7)*2.6*u + (i%3)*3*u}" r="${1.9-u*1.3}" fill="${foam}" opacity="${.95-u*.6}"/>`; }
+  // thin shortboard: fins, rail, deck, stringer, tail pad
+  s += part(["M-42 4C-43 8 -46 11 -50 12.5C-47 9 -47 6.5 -48 4Z","M-31 4.5C-32 7.5 -34 10 -38 11C-35 8 -36 6.5 -37 4.5Z"], "#222b33", .8);
+  s += part(["M-52 0C-53 1.6 -46 2 -32 2L22 1.8C45 1.2 58 -5 66 -12.5C61 -2.5 46 4.2 22 4.8L-32 5C-44 5 -51 3 -52 0Z"], "#e9a93a", .9);
+  s += part(["M-52 0C-50 -2.3 -38 -2.8 -20 -2.8L22 -2.8C42 -3 55 -6.5 66 -12.5C58 -5 45 1.2 22 1.8L-32 2C-46 2 -53 1.6 -52 0Z"], "url(#bd)", .9);
+  s += mark("M-50 -.2L22 -.4Q48 -2 63 -11", "#a8744a", .7) + `<path d="M-47 -1.8L-15 -2.4L-13 .9L-45 1.2Z" fill="#313b45"/>` + mark("M-44 -.6L-18 -1M-22 -2.2L-21 .8", "#5b6874", .6);
+  // legs and feet
+  s += part([tube([[-5,-39,5.6],[-8.5,-30,4.8],[-11,-21,3.7],[-15.5,-16.5,3.9],[-21,-10,2.5],[-24.5,-5,2]]),
+             tube([[3,-40,5.8],[13,-35,5],[22,-28.5,3.8],[22.4,-21,4],[23.2,-12,2.5],[24,-5,2.1]]),
+             "M-27.5 -6C-29 -2 -28 0 -25 .3L-17 0C-15 -1.5 -17 -3 -21 -3.6L-22.5 -7Z",
+             "M21 -6C19.5 -2 20.5 0 23.5 .3L31.5 0C33.5 -1.5 31.5 -3 27.5 -3.6L26 -7Z"], SKIN);
+  s += mark("M-9 -20q2 2 4 1M20 -28q3 2 4 0", "#8a5436", .7, .7);
+  // boardshorts
+  s += part([tube([[-3,-41,6.6],[-7.5,-33,5.8],[-11,-24,4.4]]), tube([[2,-42,6.8],[11,-37,6],[19.5,-30,4.6]]),
+             "M-9.5 -44L10 -45C11 -40 9 -36 5 -34L-7 -34C-10 -37 -10 -41 -9.5 -44Z"], SHORTS);
+  s += mark("M-8.5 -42Q-12 -33 -13.5 -25M9 -42Q14 -38 21 -33", "#f4c04e", 1.1) + mark("M1 -38Q0 -34 -2 -31", "#0e141d", .8);
+  // leg rope
+  s += mark("M-26.5 -7.5L-22.5 -8", INK, 2.6) + mark("M-25.5 -7C-34 -3 -36 -15 -44 -8C-48 -4 -49 -2 -49 -1", INK, .9);
+  // back arm
+  s += part([tube([[1,-64,4],[-6,-60.5,3.3],[-13,-57,2.6],[-18,-59.5,2.6],[-25,-64,1.4]]),
+             "M-24 -65.5C-28 -68.5 -32 -67 -33.5 -64.5C-31 -65 -31 -63.5 -32.5 -62C-29 -61 -26 -61.5 -24.5 -63Z"], SKIN);
+  // torso in a rash vest
+  s += part(["M-9 -43C-10 -51 -9 -60 -3 -66C1 -70 7 -71 11 -70C17 -71 23 -68 22 -63C20 -58 15 -56 12 -51C10 -48 9.5 -46 10 -44C4 -42 -3 -42 -9 -43Z",
+             tube([[2,-65,4.2],[-3,-61.8,3.7],[-7.5,-59.6,3.3]]), tube([[16,-65.5,4.3],[21,-62.5,3.8],[25.5,-59.6,3.3]])], SHIRT);
+  s += mark("M7 -66Q2 -57 1.5 -45", "#8f2816", 1, .75) + mark("M-4 -61Q0 -55 -2 -50M14 -62Q11 -57 8 -55", "#8f2816", .8, .55);
+  // front arm
+  s += part([tube([[24,-60.5,3.2],[31,-55.5,2.7],[37,-57,2.7],[45,-60,1.5]]),
+             "M44 -62C48 -64.5 52 -63.5 54 -61C51.5 -61.3 51 -60 52.5 -58.5C49 -57 46 -57.8 44.5 -58.8Z"], SKIN);
+  // neck and head in profile
+  s += part([tube([[11,-68,3.3],[13.5,-74,2.9]])], SKIN, .9);
+  s += `<g transform="translate(13 -73) scale(.78) translate(-13 73)">`;
+  s += part(["M8.5 -80C8 -87 14 -89.5 18 -87.5C20.5 -86 21 -83.5 21 -81.5L23 -78.3L21.2 -77.4C21.5 -76 21 -75.5 20.3 -75.3C20.6 -73 19 -71.8 16.5 -72C12.5 -72.3 9.5 -75 8.5 -80Z"], SKIN, .9);
+  s += part(["M8.2 -77C5.5 -82 6 -87 10 -89C9 -90.5 12 -91.5 16 -90.5C20 -90 22.5 -87 21.3 -84.3C19 -85.8 17 -85.2 16 -83.6C14.8 -81.6 14.8 -80 13.2 -80.4C11.6 -81 11.4 -78.5 12 -76.3C10.5 -75.3 9 -75.8 8.2 -77Z"], "#3f2a1c", .7);
+  s += mark("M9 -88q-4 0 -6 3M8 -84q-3 1 -4 4", "#3f2a1c", 1);
+  s += mark("M13 -80.5q2.2 -.4 1.8 2.6", "#8a5436", .8) + mark("M17.2 -82.6l3 -.3", INK, .7) + `<circle cx="19" cy="-81" r=".8" fill="${INK}"/>` + mark("M18.8 -74.6l1.8 -.3", "#7c3f30", .7) + "</g>";
+  return `<g style="filter:drop-shadow(0 0 1.2px rgba(255,255,255,.6))">${s}</g>`;
+}
+
+function draw() { paint(shown); $("front").innerHTML = front(shown); }
+function resize() {
+  const svg = $("scene"), W = svg.clientWidth, H = svg.clientHeight, wide = W > 860;
+  const small = document.body.dataset.page !== "today";
+  G = { W, H, L: wide ? 228 : 0, hz: H * (small ? .6 : .52), c: SKY[time] };
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = backdrop();
+  const cv = $("surf"), dpr = window.devicePixelRatio || 1;
+  cv.width = W*dpr; cv.height = H*dpr; cv.getContext("2d").setTransform(dpr,0,0,dpr,0,0);
+  $("front").setAttribute("viewBox", `0 0 ${W} ${H}`);
+  draw();
+}
+function animate() {
+  cancelAnimationFrame(raf);
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches || document.hidden) { shown = target; return draw(); }
+  const from = shown, start = performance.now();
+  const step = now => { const k = Math.min(1,(now-start)/900); shown = from + (target-from)*(1-Math.pow(1-k,3)); draw(); if (k<1) raf = requestAnimationFrame(step); };
+  raf = requestAnimationFrame(step);
+}
+
+/* ---------- switches ---------- */
+function seg(id, options, current, pick) {
+  $(id).innerHTML = options.map(([v,l]) => `<button data-v="${v}" aria-pressed="${v===current()}">${l}</button>`).join("");
+  $(id).onclick = e => { const b = e.target.closest("button"); if (!b) return; pick(b.dataset.v); $(id).querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === current())); };
+}
+seg("spots", SPOTS, () => spot, v => { spot = v; store.set("lr-spot", v); resize(); });
+seg("times", TIMES.map((t,i) => [t, `<span role="img" aria-label="${t}" title="${t[0].toUpperCase()+t.slice(1)}">${["🌅","☀️","🌇","🌙"][i]}</span>`]), () => time, v => { time = v; document.body.dataset.time = v; resize(); });
+seg("filters", [["All","All"],["To do","To do"],["Done","Done"]], () => filter, v => { filter = v; renderCards(); });
+
+document.body.dataset.time = time;
+$("date").textContent = new Date().toLocaleDateString("en-AU", {weekday:"long", day:"numeric", month:"long"});
+addEventListener("resize", resize);
+go("today");
+renderCards();
+</script>
+</body>
+</html>
