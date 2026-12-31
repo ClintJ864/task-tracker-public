@@ -1,0 +1,15 @@
+    // Home calendar: the owner, plus the people the owner has added by email.
+    match /families/{fid} {
+      function signedIn() { return request.auth != null; }
+      function owner() { return signedIn() && request.auth.uid == fid; }
+      function listed(d) {
+        return signedIn() && request.auth.token.email_verified == true
+          && request.auth.token.email.lower() in d.emails;
+      }
+      allow read: if owner() || listed(resource.data);
+      allow create, update: if owner() && request.resource.data.emails is list;
+      match /{col}/{id} {
+        allow read, write: if owner()
+          || listed(get(/databases/$(database)/documents/families/$(fid)).data);
+      }
+    }
