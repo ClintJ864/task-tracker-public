@@ -54,10 +54,15 @@ async function cloud() {
     if (on) return; on = true; msg('Opening your calendar…');
     const email = (u.email || '').toLowerCase();
     try {
-      const found = await fb.getDocs(fb.query(fb.collection(fs, 'families'), fb.where('emails', 'array-contains', email), fb.limit(1)));
-      let fid = found.docs[0]?.id || ''; const kept = localStorage.getItem('hc_fid_' + u.uid);
-      if (!fid && kept && found.metadata.fromCache) fid = kept;
-      if (!fid) { fid = u.uid; const r = fb.doc(fs, 'families', fid), s = await fb.getDoc(r); if (!s.exists()) await fb.setDoc(r, { emails: [] }); A.emails = s.data()?.emails || []; }
+      // The owner's own record first: if this is refused, the new rules are not live.
+      const mine = fb.doc(fs, 'families', u.uid), own = await fb.getDoc(mine);
+      const kept = localStorage.getItem('hc_fid_' + u.uid); let fid = '', cached = false;
+      try {
+        const found = await fb.getDocs(fb.query(fb.collection(fs, 'families'), fb.where('emails', 'array-contains', email), fb.limit(1)));
+        fid = found.docs[0]?.id || ''; cached = found.metadata.fromCache;
+      } catch (e) { if (e.code !== 'permission-denied') throw e; A.note = 'The check for calendars shared with you was refused, so this is your own calendar.'; if (kept && kept !== u.uid) throw { code: 'share-check' }; }
+      if (!fid && kept && cached) fid = kept;
+      if (!fid) { fid = u.uid; if (!own.exists()) await fb.setDoc(mine, { emails: [] }); A.emails = own.data()?.emails || []; }
       try { localStorage.setItem('hc_fid_' + u.uid, fid); } catch {}
       Object.assign(A, { mode: 'cloud', email, owner: fid === u.uid });
       A.save = async list => { await fb.setDoc(fb.doc(fs, 'families', fid), { emails: list }); A.emails = list; };
@@ -65,7 +70,7 @@ async function cloud() {
       readBlob = async id => (await fb.getDoc(at('blobs', id))).data()?.d; writeBlob = (id, d) => soon(fb.setDoc(at('blobs', id), { d })); dropBlob = id => soon(fb.deleteDoc(at('blobs', id)));
       el.hidden = true;
       done({ collection: c => ({ onSnapshot: (f, e) => fb.onSnapshot(fb.collection(fs, 'families', fid, c), f, e), doc: id => ({ set: v => soon(fb.setDoc(at(c, id), v)), delete: () => soon(fb.deleteDoc(at(c, id))) }) }) });
-    } catch (e) { on = false; el.hidden = false; msg(e.code === 'permission-denied' ? 'The database rules for this app have not been added yet. See step 1 in the README.' : 'Could not open the calendar. Check the internet connection and reload.'); }
+    } catch (e) { on = false; el.hidden = false; msg(e.code === 'permission-denied' ? 'Firebase is still using the old rules. Check they are published, wait a minute, then reload this page. (Code R1)' : e.code === 'share-check' ? 'The family sharing check was refused. (Code R2)' : 'Could not open the calendar. Check the internet connection and reload. (' + (e.code || e.message || 'unknown') + ')'); }
   });
 }
 document.getElementById('here').onclick = () => { try { localStorage.setItem('hc_local', '1'); } catch {} local(); };
