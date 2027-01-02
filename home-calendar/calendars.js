@@ -2,7 +2,8 @@
 // Sign-ins and events stay on this device. Errors carry a code: 'tap' means the person has to press Refresh.
 import { msClientId } from './calendar-config.js';
 const fail = (code, message) => Object.assign(new Error(message || code), { code });
-const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
+// This tab only: other pages at the same web address cannot read the Google pass from their own tabs.
+const store = { get(k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch {} }, del(k) { try { sessionStorage.removeItem(k); } catch {} } };
 
 async function getJson(url, headers, retried) {
   let r;
@@ -49,9 +50,11 @@ const outlook = {
     if (!account) throw fail('tap');
     let t;
     // No hidden-frame renewal: browsers block it, so after the quiet renewals run out it takes a tap.
-    try { t = (await m.acquireTokenSilent({ scopes: SC, account, cacheLookupPolicy: lib.CacheLookupPolicy.AccessTokenAndRefreshToken })).accessToken; }
+    try { t = await m.acquireTokenSilent({ scopes: SC, account, cacheLookupPolicy: lib.CacheLookupPolicy.AccessTokenAndRefreshToken }); }
     catch (e) { throw fail(navigator.onLine === false || /network|timeout/.test(e.errorCode || '') ? 'net' : 'tap'); }
-    return getJson(url, { Authorization: 'Bearer ' + t, Prefer: 'outlook.timezone="UTC"' });
+    // View only, always: refuse a sign-in that could change anything.
+    if ((t.scopes || []).some(x => /write/i.test(x))) { await outlook.forget(); throw fail('wide'); }
+    return getJson(url, { Authorization: 'Bearer ' + t.accessToken, Prefer: 'outlook.timezone="UTC"' });
   },
   async all(path) { const out = []; let u = GRAPH + path; for (let i = 0; i < 20 && u; i++) { if (!u.startsWith(GRAPH)) break; const r = await outlook.call(u); out.push(...(r.value || [])); u = r['@odata.nextLink']; } return out; },
   list: () => outlook.all('me/calendars?$select=id,name&$top=100'),
