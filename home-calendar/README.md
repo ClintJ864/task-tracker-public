@@ -12,11 +12,11 @@ Runs in any browser. Uses the same Firebase project as the task tracker.
 
 The code is public. The calendar itself can only be opened by you and the people you add.
 
-## Live Google and Outlook (view only)
-- Google: switch on the Google Calendar API in the Firebase project's Google Cloud console. Then Settings > Connect.
-  Google's pass lasts an hour and a browser can't renew it alone, so the page keeps the last events and offers Refresh.
-- Outlook: needs its own app registration (personal accounts, single-page application, redirect URI = this page's
-  address, permission Calendars.Read only). Put its client ID in calendar-config.js. Do not reuse an app that has
-  write permissions: the page refuses a sign-in that carries any.
-- Events and sign-ins stay on the connected device. They are not copied into the family calendar.
-- msal.js is @azure/msal-browser 5.23.0 and firebase.js is firebase 10.12.2, both bundled with esbuild.
+## Family calendar from Outlook (view only)
+- Shows one calendar: the Microsoft family group's shared "Your family". Nothing else is read.
+- Needs its own app registration (personal accounts, single-page application, redirect URI = this page's address,
+  permission Calendars.Read only). Put its client ID in calendar-config.js. Do not reuse an app that has write
+  permissions: the page refuses a sign-in that carries any.
+- The sign-in and events stay on the connected device. When the sign-in runs out (about a day) and nobody is using the
+  page, it goes to Microsoft and back by itself; if Microsoft has forgotten the person, a Refresh button shows.
+- msal.js is @azure/msal-browser 5.23.0, bundled with esbuild.

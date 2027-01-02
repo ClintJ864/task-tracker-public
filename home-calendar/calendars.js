@@ -1,10 +1,7 @@
-// Live, view-only Google and Outlook calendars, read straight from this browser.
-// Sign-ins and events stay on this device. Errors carry a code: 'tap' means the person has to press Refresh.
+// The shared Outlook calendar "Your family", view only, read straight from this browser. No other calendar is read.
+// The sign-in and events stay on this device. Errors carry a code: 'tap' means the person has to press Refresh.
 import { msClientId } from './calendar-config.js';
 const fail = (code, message) => Object.assign(new Error(message || code), { code });
-// This tab only: other pages at the same web address cannot read the Google pass from their own tabs.
-const store = { get(k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch {} }, del(k) { try { sessionStorage.removeItem(k); } catch {} } };
-
 async function getJson(url, headers, retried) {
   let r;
   try { r = await fetch(url, { headers, signal: AbortSignal.timeout(20000) }); } catch { throw fail('net'); }
@@ -12,33 +9,19 @@ async function getJson(url, headers, retried) {
   if (r.ok) return r.json();
   const t = await r.text().catch(() => '');
   if (r.status === 401) throw fail('tap');
-  if (/SERVICE_DISABLED|accessNotConfigured/.test(t)) throw fail('api_off');
   if (/insufficient|ACCESS_TOKEN_SCOPE/i.test(t)) throw fail('denied');
   throw fail('http', 'HTTP ' + r.status);
 }
 
-/* Google: a one-hour pass from the Google account already signed in. A browser cannot renew it without a tap. */
-const GK = 'hc_gtoken', G = 'https://www.googleapis.com/calendar/v3/';
-const google = {
-  async connect() { const t = await window.hcAccount.googleCalendar(); store.set(GK, { t, x: Date.now() + 55 * 6e4 }); },
-  async call(path, q) {
-    const s = store.get(GK); if (!s || s.x < Date.now()) throw fail('tap');
-    try { return await getJson(G + path + '?' + new URLSearchParams(q), { Authorization: 'Bearer ' + s.t }); }
-    catch (e) { if (e.code === 'tap' || e.code === 'denied') store.del(GK); throw e; }
-  },
-  async all(path, q) { const out = []; let p = ''; for (let i = 0; i < 20; i++) { const r = await google.call(path, { ...q, ...(p ? { pageToken: p } : {}) }); out.push(...(r.items || [])); p = r.nextPageToken; if (!p) break; } return out; },
-  list: () => google.all('users/me/calendarList', { maxResults: 250 }),
-  events: (id, from, to) => google.all(`calendars/${encodeURIComponent(id)}/events`, { singleEvents: true, timeMin: from.toISOString(), timeMax: to.toISOString(), maxResults: 250, fields: 'nextPageToken,items(id,status,summary,start,end)' }),
-  async forget() { store.del(GK); }
-};
-
-/* Outlook: Microsoft sign-in by full-page redirect, then renewed quietly for about a day. */
+/* Outlook: Microsoft sign-in by full-page redirect, then renewed quietly for about a day.
+   After that renew() goes to Microsoft and straight back without asking, if it still remembers the person. */
+const FAMILY = 'your family', AK = 'hc_ms_auto';
 const SC = ['Calendars.Read'], GRAPH = 'https://graph.microsoft.com/v1.0/', here = new URL('./', location.href).href;
 let lib, app;
 const ms = () => app ??= (async () => {
   lib = await import('./msal.js');
   const m = await lib.createStandardPublicClientApplication({ auth: { clientId: msClientId, authority: 'https://login.microsoftonline.com/consumers', redirectUri: here }, cache: { cacheLocation: 'localStorage' } });
-  await m.handleRedirectPromise().catch(e => { outlook.problem = e.errorCode === 'access_denied' ? 'denied' : 'signin'; });
+  await m.handleRedirectPromise().catch(e => { outlook.problem = /^(login|interaction|consent)_required$/.test(e.errorCode) ? 'tap' : /access_denied/.test((e.errorCode || '') + e.message) ? 'denied' : 'signin'; });
   return m;
 })().catch(e => { app = null; throw fail('net', e.message); });
 const outlook = {
@@ -57,10 +40,19 @@ const outlook = {
     return getJson(url, { Authorization: 'Bearer ' + t.accessToken, Prefer: 'outlook.timezone="UTC"' });
   },
   async all(path) { const out = []; let u = GRAPH + path; for (let i = 0; i < 20 && u; i++) { if (!u.startsWith(GRAPH)) break; const r = await outlook.call(u); out.push(...(r.value || [])); u = r['@odata.nextLink']; } return out; },
-  list: () => outlook.all('me/calendars?$select=id,name&$top=100'),
-  events: (id, from, to) => outlook.all(`me/calendars/${encodeURIComponent(id)}/calendarView?startDateTime=${from.toISOString()}&endDateTime=${to.toISOString()}&$select=id,subject,start,end,isAllDay,isCancelled&$top=100`),
+  async renew() {
+    // At most one try in 6 hours, so a forgotten sign-in cannot bounce the page again and again.
+    try { if (Date.now() - (+localStorage.getItem(AK) || 0) < 216e5) return false; localStorage.setItem(AK, Date.now()); } catch { return false; }
+    const m = await ms(), account = m.getAllAccounts()[0]; if (!account) return false;
+    await m.acquireTokenRedirect({ scopes: SC, account, prompt: 'none' }); return true;
+  },
+  async events(from, to) {
+    const c = (await outlook.all('me/calendars?$select=id,name&$top=100')).find(x => (x.name || '').trim().toLowerCase() === FAMILY);
+    if (!c) throw fail('nofamily');
+    return outlook.all(`me/calendars/${encodeURIComponent(c.id)}/calendarView?startDateTime=${from.toISOString()}&endDateTime=${to.toISOString()}&$select=id,subject,start,end,isAllDay,isCancelled&$top=100`);
+  },
   async forget() { if (!msClientId) return; try { await (await ms()).clearCache(); } catch {} }
 };
-window.hcCal = { Google: google, Outlook: outlook };
+window.hcCal = { Outlook: outlook };
 // Coming back from Microsoft: finish the sign-in before the page changes the address.
 if (msClientId && /[#&]state=/.test(location.hash) && /[#&](code|error)=/.test(location.hash)) await ms().catch(() => {});
