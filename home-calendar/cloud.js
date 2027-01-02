@@ -48,6 +48,12 @@ async function cloud() {
     msg(''); try { await fb.signInWithPopup(auth, new fb.GoogleAuthProvider()); }
     catch (e) { msg(e.code === 'auth/popup-blocked' ? 'The browser blocked the sign-in window. Allow pop-ups for this page and try again.' : e.code === 'auth/unauthorized-domain' ? 'This web address is not allowed in Firebase yet (Authentication, Settings, Authorised domains).' : e.code === 'auth/network-request-failed' ? 'No internet connection.' : 'Sign-in did not finish. Try again.'); }
   };
+  // A pass to read the calendars of the Google account already signed in here. It cannot switch accounts.
+  A.googleCalendar = async () => {
+    const u = auth.currentUser, p = new fb.GoogleAuthProvider(); p.addScope('https://www.googleapis.com/auth/calendar.readonly'); p.setCustomParameters({ login_hint: u.email });
+    try { return fb.GoogleAuthProvider.credentialFromResult(await fb.reauthenticateWithPopup(u, p)).accessToken; }
+    catch (e) { throw { code: e.code === 'auth/popup-blocked' ? 'popup' : e.code === 'auth/user-mismatch' ? 'account' : 'cancelled' }; }
+  };
   let on = false;
   fb.onAuthStateChanged(auth, async u => {
     if (!u) { el.hidden = false; return; }
