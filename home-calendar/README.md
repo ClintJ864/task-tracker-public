@@ -11,3 +11,12 @@ Runs in any browser. Uses the same Firebase project as the task tracker.
    browser menu > Add to Home screen.
 
 The code is public. The calendar itself can only be opened by you and the people you add.
+
+## Family calendar from Outlook (view only)
+- Shows one calendar: the Microsoft family group's shared "Your family". Nothing else is read.
+- Needs its own app registration (personal accounts, single-page application, redirect URI = this page's address,
+  permission Calendars.Read only). Put its client ID in calendar-config.js. Do not reuse an app that has write
+  permissions: the page refuses a sign-in that carries any.
+- The sign-in and events stay on the connected device. When the sign-in runs out (about a day) and nobody is using the
+  page, it goes to Microsoft and back by itself; if Microsoft has forgotten the person, a Refresh button shows.
+- msal.js is @azure/msal-browser 5.23.0, bundled with esbuild.
